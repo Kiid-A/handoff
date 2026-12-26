@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.1",
+  "case_id": "video_fastvideo_sta_small",
+  "source": {
+    "kind": "synthetic",
+    "reference": "https://github.com/hao-ai-lab/FastVideo/blob/a04639fa/fastvideo-kernel/tests/test_sta.py",
+    "revision": "small_ref_v1"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 4,
+    "H_kv": 4,
+    "L_q": 256,
+    "L_kv": 256,
+    "D_qk": 64,
+    "D_v": 64
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "rule_3d",
+    "encoding": "parameters",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "grid_thw": [4, 8, 8],
+    "tile_thw": [2, 4, 4],
+    "window_tiles_thw": [1, 2, 2],
+    "flatten_order": "tile_first_THW",
+    "rule": "sta_clamped_tile_window"
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 32768
+  },
+  "inputs": {
+    "seed": 42,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "STA 三维时空邻域小尺寸参考用例，用于 CPU FP32 稠密参考输出 O 精确对齐"
+}

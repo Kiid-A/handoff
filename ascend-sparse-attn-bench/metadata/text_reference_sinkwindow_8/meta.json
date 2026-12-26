@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_reference_sinkwindow_8",
+  "source": {
+    "kind": "synthetic",
+    "reference": "SCHEMA_SPEC.md",
+    "revision": "v1"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 4,
+    "H_kv": 2,
+    "L_q": 8,
+    "L_kv": 8,
+    "D_qk": 8,
+    "D_v": 4
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "composite",
+    "encoding": "parameters",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "components": [
+      {
+        "kind": "causal_window",
+        "width": 3
+      },
+      {
+        "kind": "causal_sink",
+        "count": 1
+      }
+    ],
+    "combine_op": "union"
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv"
+  },
+  "inputs": {
+    "seed": 17,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "窗口边缘与 sink 去重"
+}

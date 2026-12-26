@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_mooncake_prefix_8k",
+  "source": {
+    "kind": "corpus_derived",
+    "reference": "https://github.com/kvcache-ai/Mooncake/blob/2e4f2c8fbf63d78d2f9594e59e4504b3d5f488af/FAST25-release/traces/toolagent_trace.jsonl",
+    "revision": "commit:2e4f2c8fbf63d78d2f9594e59e4504b3d5f488af; shared_prefix_blocks:[74,75,76,77]"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 8644,
+    "L_kv": 8644,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "composite",
+    "encoding": "parameters",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "combine_op": "union",
+    "components": [
+      {
+        "kind": "causal_sink",
+        "count": 2048
+      },
+      {
+        "kind": "within_document",
+        "cu_seqlens": [
+          0, 2048, 3121, 4210, 5338, 6423, 7536, 8644
+        ],
+        "rule": {
+          "kind": "causal"
+        }
+      }
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 19236728
+  },
+  "inputs": {
+    "seed": 41,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "来自 Mooncake FAST'25 Tool&Agent 真实线上流量的共享前缀并发场景（2048 共享前缀 + 6 条独立后缀），检验 Prefix-Caching 共享前缀复用与后缀隔离",
+  "survey": {
+    "scene": "在线服务 / 共享前缀 Agent（Mooncake）",
+    "source_rule": "取自 Mooncake FAST'25 toolagent_trace.jsonl 共享 hash_ids=[74,75,76,77]（2048 token）的前 6 条真实请求；Q/K/V 本地生成。",
+    "structure": "2048 共享系统前缀 + 6 条并发 Agent 后缀（1073~1128 token）因果隔离，总长 8644",
+    "reproduce": "固定 commit 2e4f2c8f 的共享前缀长度与后缀边界已内联于 meta.json"
+  }
+}

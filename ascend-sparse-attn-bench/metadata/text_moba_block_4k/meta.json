@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_moba_block_4k",
+  "source": {
+    "kind": "synthetic",
+    "reference": "https://github.com/MoonshotAI/MoBA",
+    "revision": "moba_block64_topk16_seed2026_v1"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 4096,
+    "L_kv": 4096,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "selected_blocks",
+    "encoding": "npz",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "index_unit": "block",
+    "coordinate": "logical_kv",
+    "order": "index_asc",
+    "head_axis": "kv",
+    "invalid_index": -1,
+    "topk": 16,
+    "causal": true,
+    "block_size": 64
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 3573760
+  },
+  "payload": {
+    "uri": "fixture://text_moba_block_4k/payload.npz",
+    "sha256": "1067ae1135adb9dbed6ba579361391b2b02acba3a08c2972e0ac5bd3f3edb354"
+  },
+  "inputs": {
+    "seed": 2026,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "验证 MoBA 块级路由（selected_blocks, block_size=64, topk=16, head_axis=kv, causal=true）的分头动态选块与因果裁剪",
+  "survey": {
+    "scene": "动态内容稀疏（MoBA 块路由）",
+    "source_rule": "按 MoBA 块均值池化点积 Top-k 规则（block_size=64, topk=16, 固定种子 2026）离线导出块索引；Q/K/V 本地生成。",
+    "structure": "分 KV head（8 头）独立动态选块，每 query 必选自身块 + 最多 15 个历史块（因果裁剪）",
+    "reproduce": "python datasets/build_moba_block_case.py"
+  }
+}

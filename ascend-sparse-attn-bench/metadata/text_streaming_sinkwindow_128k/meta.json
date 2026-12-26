@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_streaming_sinkwindow_128k",
+  "source": {
+    "kind": "synthetic",
+    "reference": "https://arxiv.org/abs/2309.17453",
+    "revision": "arXiv:2309.17453v1; rule-v1"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 1,
+    "L_kv": 131072,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 131071,
+  "mask": {
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "family": "composite",
+    "encoding": "parameters",
+    "combine_op": "union",
+    "components": [
+      {
+        "kind": "causal_sink",
+        "count": 4
+      },
+      {
+        "kind": "causal_window",
+        "width": 1024
+      }
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 1028
+  },
+  "inputs": {
+    "seed": 17,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "最后一个 query 的绝对位置、历史前缀和最近窗口的起点",
+  "survey": {
+    "scene": "文本 / 长上下文单步生成",
+    "source_rule": "合成 KV 长度；StreamingLLM 的开头与近期位置规则",
+    "structure": "全序列首 4 个位置＋最近 1024 个位置",
+    "reproduce": "python datasets/build_rule_cases.py"
+  },
+  "variants": {
+    "dtypes": [
+      "fp16",
+      "bf16"
+    ],
+    "lengths": [
+      4096,
+      8192,
+      16384,
+      32768,
+      131072
+    ],
+    "by_length": {
+      "4096": {
+        "visible_elements": 1028
+      },
+      "8192": {
+        "visible_elements": 1028
+      },
+      "16384": {
+        "visible_elements": 1028
+      },
+      "32768": {
+        "visible_elements": 1028
+      },
+      "131072": {
+        "visible_elements": 1028
+      }
+    },
+    "layout": "last_query"
+  }
+}

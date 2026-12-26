@@ -1,0 +1,5 @@
+PyTorch CPU 2.8.0+cu128
+n=512 rows=4 full=6 partial=4 empty=6; all block indices agree
+n=512 rows=4 full=0 partial=5 empty=11; all block indices agree
+n=512 rows=4 full=0 partial=4 empty=12; all block indices agree
+n=32768 rows=256 full=2674 partial=713 empty=62149; all block indices agree

@@ -1,0 +1,1 @@
+请在本交接目录内读 AGENTS.md、README.md、CONTEXT.md 和 TODO.md，按 P0 → P1 实际执行首轮实验。只用已分配的逻辑卡；如果不知道卡号，先做 CPU 检查再问我。目标是用相同输入比较 CANN 的 QSAG 和 GSAG：先核对 shared、interleaved 两组的 dQ/dK/dV，再在容差有独立依据且全部通过时测就绪耗时。安装版接口不同，允许在工作目录做最小适配；Python 封装缺失先查随包 aclnn 示例和安装版，不安装系统组件。最后按 REPORT.md 交回中文结论、版本、命令、run.json、原始计时和适配差异；遇到阻塞交回最小复现及下一步。不要自动进入 P2、改核或上传。

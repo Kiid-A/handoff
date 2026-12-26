@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.1",
+  "case_id": "video_fastvideo_sta_720p",
+  "source": {
+    "kind": "upstream_fixture",
+    "reference": "https://github.com/hao-ai-lab/FastVideo/blob/a04639fa/fastvideo-kernel/tests/test_sta.py",
+    "revision": "commit:a04639fa"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 24,
+    "H_kv": 24,
+    "L_q": 69120,
+    "L_kv": 69120,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "rule_3d",
+    "encoding": "parameters",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "grid_thw": [18, 48, 80],
+    "tile_thw": [6, 8, 8],
+    "window_tiles_thw": [3, 3, 5],
+    "flatten_order": "tile_first_THW",
+    "rule": "sta_clamped_tile_window"
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 1194393600
+  },
+  "inputs": {
+    "seed": 42,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "验证视频扩散 DiT 三维时空邻域（STA）在 tile-first 展平序下的双向非因果块稀疏与 0% 块膨胀特性",
+  "survey": {
+    "scene": "视频生成（DiT 3D 邻域）",
+    "source_rule": "3D 网格与窗口参数直接取自 FastVideo STA 官方配置（grid 18×48×80, tile 6×8×8, win 3×3×5）；Q/K/V 本地生成。",
+    "structure": "180 个 3D tile（单 tile 384 token，整除 64/128），边界夹紧 3×3×5 窗口，精确可见 45/180 tile（双向非因果）",
+    "reproduce": "纯参数化规则，meta.json 内联三维网格与窗口参数"
+  }
+}

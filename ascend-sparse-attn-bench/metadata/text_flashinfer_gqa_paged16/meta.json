@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_flashinfer_gqa_paged16",
+  "source": {
+    "kind": "upstream_fixture",
+    "reference": "https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace/blob/da915083d4c7c5e61aa3005e3d17ae488e0fc71c/workloads/gqa_paged/gqa_paged_decode_h16_kv2_d128_ps64.jsonl",
+    "revision": "commit:da915083d4c7c5e61aa3005e3d17ae488e0fc71c; uuid:10f99e8b-f0dc-4fde-a067-b5d16da46541"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 16,
+    "H_kv": 2,
+    "L_q": 16,
+    "L_kv": 707776,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "selected_blocks",
+    "encoding": "npz",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "index_unit": "block",
+    "coordinate": "paged_kv_slot",
+    "page_size": 64,
+    "order": "unsorted",
+    "head_axis": "shared",
+    "invalid_index": -1,
+    "topk": 60,
+    "causal": false,
+    "block_size": 64
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 52736
+  },
+  "payload": {
+    "uri": "fixture://text_flashinfer_gqa_paged16/payload.npz",
+    "sha256": "a678efae2702ad120c6fe38b64dab285fa799b70eb8f53bb035c0aa7a56184f2"
+  },
+  "inputs": {
+    "seed": 29,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "来自 FlashInfer-Trace (SGLang) 真实 16 并发 GQA 分页 Decode 物理页表（11059 页池中离散抓取 44~60 页/请求），检验在线服务分页 KV 碎片与非连续块 Gather",
+  "survey": {
+    "scene": "在线服务 / 分页 KV 碎片（GQA Paged）",
+    "source_rule": "物理页号 kv_indices 直接取自 FlashInfer gqa_paged_decode_h16_kv2_d128_ps64 上游 workload（uuid 10f99e8b, batch=16）；Q/K/V 本地生成。",
+    "structure": "16 个并发 Decode 请求在 11,059 页（707,776 槽）物理 KV 池中离散抓取 824 页（每请求 44~60 页）",
+    "reproduce": "python datasets/extract_flashinfer_gqa_paged.py"
+  }
+}

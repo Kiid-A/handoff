@@ -1,0 +1,13 @@
+case,entries,q_runs,mean_run_length,max_queries_per_kv
+document_document_00,56496,1024,55.1719,128
+document_document_07,56496,1024,55.1719,128
+gated_block_00,51712,22784,2.2697,163
+gated_block_07,51712,22672,2.2809,161
+gated_pooled_00,8768,68,128.9412,256
+gated_pooled_07,8768,68,128.9412,256
+gated_window_00,30784,1024,30.0625,32
+gated_window_07,30784,1024,30.0625,32
+sta_sta_00,131072,1024,128.0,128
+sta_sta_07,131072,1024,128.0,128
+token_token_00,23472,15713,1.4938,128
+token_token_07,23472,13379,1.7544,185

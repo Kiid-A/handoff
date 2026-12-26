@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_serving_longtail_8k",
+  "source": {
+    "kind": "synthetic",
+    "reference": "https://github.com/HPMLL/BurstGPT",
+    "revision": "longtail_21req_8k_v1"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 8192,
+    "L_kv": 8192,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "document_causal",
+    "encoding": "cu_seqlens",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "cu_seqlens": [
+      0,
+      3072,
+      4608,
+      5632,
+      6144,
+      6528,
+      6848,
+      7104,
+      7296,
+      7456,
+      7584,
+      7712,
+      7808,
+      7904,
+      7968,
+      8032,
+      8080,
+      8128,
+      8160,
+      8192
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 6779648
+  },
+  "inputs": {
+    "seed": 31,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "模拟在线服务长尾连续批处理（单请求长度跨度 32~3072），检验 Empty/Partial/Full 三态共存与严重负载不均下的算子调度",
+  "survey": {
+    "scene": "在线服务 / 长尾变长打包",
+    "source_rule": "参照 BurstGPT/Mooncake 长尾长度分布构造 19 段并发请求打包（32~3072 token，总长 8192）；Q/K/V 本地生成。",
+    "structure": "19 段极不均衡变长因果打包（1 段 3072 长请求 + 中短请求混排），同时包含 Empty/Partial/Full 三态块",
+    "reproduce": "纯 cu_seqlens 元数据，直接内联于 meta.json"
+  }
+}

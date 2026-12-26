@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_flashinfer_dsa_q548",
+  "source": {
+    "kind": "upstream_fixture",
+    "reference": "https://huggingface.co/datasets/flashinfer-ai/flashinfer-trace/blob/da915083d4c7c5e61aa3005e3d17ae488e0fc71c/workloads/dsa_paged/dsa_sparse_attention_h16_ckv512_kpe64_topk2048_ps64.jsonl",
+    "revision": "commit:da915083d4c7c5e61aa3005e3d17ae488e0fc71c; uuid:53f91753a5954cbd860e0c5df61e9962"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 16,
+    "H_kv": 1,
+    "L_q": 548,
+    "L_kv": 8192,
+    "D_qk": 576,
+    "D_v": 512
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "selected_tokens",
+    "encoding": "npz",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "index_unit": "token",
+    "coordinate": "paged_kv_slot",
+    "page_size": 64,
+    "order": "unsorted",
+    "head_axis": "shared",
+    "invalid_index": -1,
+    "topk": 2048,
+    "causal": false
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 1103968
+  },
+  "payload": {
+    "uri": "fixture://text_flashinfer_dsa_q548/payload.npz",
+    "sha256": "45d5ddf5307e64cacc492ded83baa7c8cc0a8cc716cb76cb1006b73eeb56d84b"
+  },
+  "inputs": {
+    "seed": 19,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "上游 DeepSeek DSA 大批量（548 query）真实分页稀疏索引，与 q5/q124 组成完整批量梯度，检验高复用场景下 2D 块共享相对逐 query Gather 的极端访存优势",
+  "survey": {
+    "scene": "动态内容稀疏（DSA 大批量）",
+    "source_rule": "sparse_indices 直接取自 FlashInfer dsa_paged 上游 workload（uuid 53f91753, L_q=548）；L_kv=8192 为容纳最大槽位 2659 的派生容量，Q/K/V 本地生成。",
+    "structure": "548 个 query 共享分页槽位（topk=2048，有效 1,103,968），高跨 query 块复用",
+    "reproduce": "python datasets/extract_flashinfer_dsa.py text_flashinfer_dsa_q548"
+  }
+}

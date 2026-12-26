@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_fineweb_doc_32k",
+  "source": {
+    "kind": "corpus_derived",
+    "reference": "https://huggingface.co/datasets/HuggingFaceFW/fineweb/tree/9bb295ddab0e05d785b879661af7260fed5140fc",
+    "revision": "9bb295ddab0e05d785b879661af7260fed5140fc"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 32768,
+    "L_kv": 32768,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "family": "document_causal",
+    "encoding": "cu_seqlens",
+    "cu_seqlens": [
+      0,
+      142,
+      845,
+      1421,
+      1996,
+      2704,
+      3330,
+      3667,
+      3777,
+      4563,
+      4978,
+      5238,
+      5342,
+      5447,
+      5520,
+      5740,
+      5967,
+      6614,
+      7662,
+      9146,
+      9237,
+      9379,
+      9730,
+      10298,
+      10872,
+      11030,
+      11120,
+      11563,
+      11810,
+      12382,
+      12656,
+      12805,
+      12946,
+      13278,
+      13361,
+      13581,
+      13949,
+      14507,
+      15322,
+      24312,
+      24850,
+      25423,
+      26053,
+      26662,
+      26823,
+      27417,
+      27534,
+      27837,
+      28020,
+      30057,
+      30231,
+      31129,
+      31406,
+      32527,
+      32768
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 49424037
+  },
+  "inputs": {
+    "seed": 17,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "跨文档空块跳过与块内边界",
+  "survey": {
+    "scene": "文本 / 打包训练",
+    "source_rule": "FineWeb 文档长度 / 同文档内 causal",
+    "structure": "文档块对角＋因果",
+    "reproduce": "python datasets/build_rule_cases.py"
+  },
+  "variants": {
+    "dtypes": [
+      "fp16",
+      "bf16"
+    ],
+    "lengths": [
+      4096,
+      8192,
+      16384,
+      32768,
+      131072
+    ],
+    "by_length": {
+      "4096": {
+        "visible_elements": 1150720
+      },
+      "8192": {
+        "visible_elements": 2493154
+      },
+      "16384": {
+        "visible_elements": 5429318
+      },
+      "32768": {
+        "visible_elements": 49424037
+      },
+      "131072": {
+        "visible_elements": 121673059
+      }
+    },
+    "layout": "fineweb_prefix"
+  }
+}

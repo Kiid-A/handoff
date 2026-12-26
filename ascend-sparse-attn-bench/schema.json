@@ -1,0 +1,794 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "variants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layout", "lengths", "dtypes", "by_length"],
+      "properties": {
+        "layout": {"enum": ["fineweb_prefix", "last_query"]},
+        "lengths": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 1}},
+        "dtypes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["fp16", "bf16"]}},
+        "by_length": {
+          "type": "object", "propertyNames": {"pattern": "^[1-9][0-9]*$"},
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["visible_elements"],
+            "properties": {"visible_elements": {"type": "integer", "minimum": 0}}
+          }
+        }
+      }
+    },
+    "schema_version": {
+      "enum": [
+        "1.0",
+        "1.1"
+      ]
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+){3,}$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "synthetic",
+            "upstream_fixture",
+            "model_export",
+            "corpus_derived"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind",
+        "reference",
+        "revision"
+      ]
+    },
+    "dtype": {
+      "enum": [
+        "fp16",
+        "bf16"
+      ]
+    },
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "B": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "H_q": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "H_kv": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "L_q": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "L_kv": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "D_qk": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "D_v": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "B",
+        "H_q",
+        "H_kv",
+        "L_q",
+        "L_kv",
+        "D_qk",
+        "D_v"
+      ]
+    },
+    "q_start": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mask": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "semantics": {
+              "enum": [
+                "visible",
+                "masked"
+              ]
+            },
+            "empty_rows": {
+              "enum": [
+                "forbid",
+                "zero"
+              ]
+            },
+            "family": {
+              "const": "causal"
+            },
+            "encoding": {
+              "const": "parameters"
+            }
+          },
+          "required": [
+            "semantics",
+            "empty_rows",
+            "family",
+            "encoding"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "semantics": {
+              "enum": [
+                "visible",
+                "masked"
+              ]
+            },
+            "empty_rows": {
+              "enum": [
+                "forbid",
+                "zero"
+              ]
+            },
+            "family": {
+              "const": "composite"
+            },
+            "encoding": {
+              "const": "parameters"
+            },
+            "combine_op": {
+              "enum": [
+                "union",
+                "intersect"
+              ]
+            },
+            "components": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/mask_node"
+              }
+            }
+          },
+          "required": [
+            "semantics",
+            "empty_rows",
+            "family",
+            "encoding",
+            "combine_op",
+            "components"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "semantics": {
+              "enum": [
+                "visible",
+                "masked"
+              ]
+            },
+            "empty_rows": {
+              "enum": [
+                "forbid",
+                "zero"
+              ]
+            },
+            "family": {
+              "const": "selected_tokens"
+            },
+            "encoding": {
+              "const": "npz"
+            },
+            "index_unit": {
+              "const": "token"
+            },
+            "coordinate": {
+              "enum": [
+                "logical_kv",
+                "paged_kv_slot"
+              ]
+            },
+            "page_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "order": {
+              "enum": [
+                "index_asc",
+                "score_desc",
+                "unsorted"
+              ]
+            },
+            "head_axis": {
+              "enum": [
+                "shared",
+                "kv",
+                "query"
+              ]
+            },
+            "invalid_index": {
+              "const": -1
+            },
+            "topk": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "causal": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "semantics",
+            "empty_rows",
+            "family",
+            "encoding",
+            "index_unit",
+            "coordinate",
+            "order",
+            "head_axis",
+            "invalid_index",
+            "topk",
+            "causal"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "semantics": {
+              "const": "visible"
+            },
+            "empty_rows": {
+              "enum": [
+                "forbid",
+                "zero"
+              ]
+            },
+            "family": {
+              "const": "document_causal"
+            },
+            "encoding": {
+              "const": "cu_seqlens"
+            },
+            "cu_seqlens": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2147483647
+              }
+            }
+          },
+          "required": [
+            "semantics",
+            "empty_rows",
+            "family",
+            "encoding",
+            "cu_seqlens"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "semantics": {
+              "const": "visible"
+            },
+            "empty_rows": {
+              "enum": [
+                "forbid",
+                "zero"
+              ]
+            },
+            "family": {
+              "const": "selected_blocks"
+            },
+            "encoding": {
+              "const": "npz"
+            },
+            "index_unit": {
+              "const": "block"
+            },
+            "coordinate": {
+              "enum": [
+                "logical_kv",
+                "paged_kv_slot"
+              ]
+            },
+            "page_size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "order": {
+              "enum": [
+                "index_asc",
+                "score_desc",
+                "unsorted"
+              ]
+            },
+            "head_axis": {
+              "enum": [
+                "shared",
+                "kv",
+                "query"
+              ]
+            },
+            "invalid_index": {
+              "const": -1
+            },
+            "topk": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "causal": {
+              "type": "boolean"
+            },
+            "block_size": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "semantics",
+            "empty_rows",
+            "family",
+            "encoding",
+            "index_unit",
+            "coordinate",
+            "order",
+            "head_axis",
+            "invalid_index",
+            "topk",
+            "causal",
+            "block_size"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "family": {
+              "const": "multi_branch"
+            },
+            "encoding": {
+              "const": "survey_descriptor"
+            },
+            "semantics": {
+              "const": "visible"
+            },
+            "branches": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "kv_source": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "selection": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "name",
+                  "kv_source",
+                  "selection"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "fusion": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "family",
+            "encoding",
+            "semantics",
+            "branches",
+            "fusion"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "family": {
+              "const": "rule_3d"
+            },
+            "encoding": {
+              "enum": [
+                "parameters",
+                "survey_descriptor"
+              ]
+            },
+            "semantics": {
+              "const": "visible"
+            },
+            "empty_rows": {
+              "enum": [
+                "forbid",
+                "zero"
+              ]
+            },
+            "grid_thw": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "tile_thw": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "window_tiles_thw": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "flatten_order": {
+              "enum": [
+                "THW",
+                "tile_first_THW"
+              ]
+            },
+            "rule": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "family",
+            "encoding",
+            "semantics",
+            "grid_thw",
+            "tile_thw",
+            "window_tiles_thw",
+            "flatten_order",
+            "rule"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sparsity_baseline": {
+          "const": "dense_q_by_kv"
+        },
+        "visible_elements": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "sparsity_baseline"
+      ]
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "uri": {
+          "type": "string",
+          "pattern": "^(fixture|obs|nas)://[A-Za-z0-9_-]+(/[A-Za-z0-9_.-]+)+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "layer_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "step_id": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "uri",
+        "sha256"
+      ]
+    },
+    "inputs": {
+      "type": "object",
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "distribution": {
+          "const": "torch_cpu_standard_normal"
+        },
+        "dtype": {
+          "enum": [
+            "fp16",
+            "bf16"
+          ]
+        }
+      },
+      "required": [
+        "seed",
+        "distribution",
+        "dtype"
+      ],
+      "additionalProperties": false
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "survey": {
+      "type": "object",
+      "properties": {
+        "scene": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_rule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "structure": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reproduce": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "scene",
+        "source_rule",
+        "structure",
+        "reproduce"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "case_id",
+    "source",
+    "dtype",
+    "shape",
+    "q_start",
+    "mask",
+    "stats"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mask": {
+            "properties": {
+              "encoding": {
+                "const": "npz"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "payload"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "payload"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "purpose",
+          "inputs"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "local_rule": {
+      "allOf": [
+        {"$ref": "#/$defs/mask_node"},
+        {"oneOf": [
+          {"required":["kind"], "properties":{"kind":{"enum":["causal","causal_sink","causal_window"]}}},
+          {"required":["components"], "properties":{"components":{"items":{"$ref":"#/$defs/local_rule"}}}}
+        ]}
+      ]
+    },
+    "mask_node": {
+      "oneOf": [
+        {
+          "type":"object", "additionalProperties":false,
+          "required":["kind","cu_seqlens","rule"],
+          "properties":{
+            "kind":{"const":"within_document"},
+            "cu_seqlens":{"type":"array","minItems":2,"items":{"type":"integer","minimum":0}},
+            "rule":{"$ref":"#/$defs/local_rule"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "causal_window"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "kind",
+            "width"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "causal_sink"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "kind",
+            "count"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "causal"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "document"
+            },
+            "cu_seqlens": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "cu_seqlens"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "bidirectional_spans"
+            },
+            "spans": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "spans"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "combine_op": {
+              "enum": [
+                "union",
+                "intersect"
+              ]
+            },
+            "components": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/mask_node"
+              }
+            }
+          },
+          "required": [
+            "combine_op",
+            "components"
+          ]
+        }
+      ]
+    }
+  }
+}

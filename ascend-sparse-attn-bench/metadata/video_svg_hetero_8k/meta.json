@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.1",
+  "case_id": "video_svg_hetero_8k",
+  "source": {
+    "kind": "synthetic",
+    "reference": "https://github.com/svg-project/Sparse-VideoGen",
+    "revision": "svg_16f_512tok_spatial4_temporal4_v1"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 24,
+    "H_kv": 8,
+    "L_q": 8192,
+    "L_kv": 8192,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "selected_blocks",
+    "encoding": "npz",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "index_unit": "block",
+    "coordinate": "logical_kv",
+    "order": "index_asc",
+    "head_axis": "kv",
+    "invalid_index": -1,
+    "topk": 16,
+    "causal": false,
+    "block_size": 64
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 4194304
+  },
+  "payload": {
+    "uri": "fixture://video_svg_hetero_8k/payload.npz",
+    "sha256": "1fa84f95ade8034c4019e3071351aaf90a4b7a7ff35dc0c02a8697ec5e333614"
+  },
+  "inputs": {
+    "seed": 47,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "验证视频扩散 DiT 中 SVG（Sparse VideoGen）头间异构稀疏：前 4 头为帧内块对角双向（Spatial），后 4 头为跨帧同位条带（Temporal）",
+  "survey": {
+    "scene": "视频生成（DiT SVG 头间异构）",
+    "source_rule": "按 Sparse VideoGen（SVG）Spatial/Temporal 头分工规则（16 帧 × 512 token，块大小 64）离线生成分头块索引；Q/K/V 本地生成。",
+    "structure": "KV head 0–3 帧内块对角双向（93.75% 稀疏），KV head 4–7 跨帧同空间位置条带（87.50% 稀疏），双向非因果",
+    "reproduce": "python datasets/build_svg_video_case.py"
+  }
+}

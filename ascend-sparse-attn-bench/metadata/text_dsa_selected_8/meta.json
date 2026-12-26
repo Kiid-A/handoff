@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_dsa_selected_8",
+  "source": {
+    "kind": "synthetic",
+    "reference": "scripts/make_fixture.py",
+    "revision": "v1"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 4,
+    "H_kv": 2,
+    "L_q": 5,
+    "L_kv": 8,
+    "D_qk": 8,
+    "D_v": 4
+  },
+  "q_start": 3,
+  "mask": {
+    "family": "selected_tokens",
+    "encoding": "npz",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "index_unit": "token",
+    "coordinate": "logical_kv",
+    "order": "index_asc",
+    "head_axis": "shared",
+    "invalid_index": -1,
+    "topk": 3,
+    "causal": true
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv"
+  },
+  "payload": {
+    "uri": "fixture://text_dsa_selected_8/payload.npz",
+    "sha256": "5deb447834dc01e454b37974bd53ad7325777f5d23e04f4a71b00dd4a75f62d3"
+  },
+  "inputs": {
+    "seed": 17,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "逻辑 token、无效槽位与 query 偏移"
+}

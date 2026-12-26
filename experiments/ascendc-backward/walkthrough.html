@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>跟着源码算一次 dQ · Ascend C 反向传播</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132d40;--blue:#245ba4;--teal:#086959;--line:#d6e0e6;--muted:#526878}
+body{margin:0;background:#f6f7f5;color:var(--ink);font:16px/1.6 "Noto Sans SC","Microsoft YaHei",sans-serif}
+main{width:min(1120px,94%);margin:0 auto;padding:24px 0}
+header,nav,.controls,.source,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+header b,small,.source,footer{font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.025em}
+header b,small{color:var(--teal)}
+button{cursor:pointer;border:1px solid #becdd6;color:var(--ink);border-radius:7px;background:white;padding:8px 15px;font:inherit;font-weight:550;font-size:15px}
+button:disabled{opacity:.42;cursor:default}
+button:hover:enabled{border-color:var(--teal)}
+button[aria-pressed=true],#next{color:white;background:var(--teal);border-color:var(--teal)}
+button:focus-visible{outline:3px solid #ee9d35}
+h1{font-size:clamp(23px,3.2vw,34px);line-height:1.32;margin:20px 0 7px}
+p{margin:0;color:var(--muted)}
+section{display:grid;grid-template-columns:1.1fr 1fr;border:1px solid var(--line);border-radius:12px;background:white;margin:20px 0 15px;overflow:hidden}
+article,aside{padding:22px;min-width:0}
+article{align-self:start;min-height:250px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+h2{font-size:22px;line-height:1.5;margin:10px 0}
+article p{color:var(--ink);margin-bottom:20px}
+.controls{margin-top:auto;gap:8px}
+#progress{margin-right:auto;display:flex;gap:4px}
+#progress button{padding:0 1px;width:25px;height:36px;border:0;background:transparent}
+#progress button:after{content:'';display:block;width:100%;height:6px;border-radius:4px;background:#d6e2e5}
+#progress button.done:after{background:#77b7ab}
+#progress button[aria-pressed=true]:after{background:var(--teal)}
+aside{align-self:center}
+.flow{display:flex;align-items:center;gap:6px;margin-bottom:16px;color:#62798b;font:600 14px/1.5 ui-monospace,monospace}
+.flow span{flex:1;background:#edf2f5;border-radius:5px;text-align:center;padding:7px 0}
+.flow span.on,td.on{background:#d7f4e9;color:#055944;font-weight:700}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #e3e9ed;text-align:center;padding:8px 5px}
+th{font-size:14px;font-weight:500;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+aside p{font-size:14px;margin-top:12px}
+tr.on td{color:#08594b;background:#d7f4e9;font-weight:600}
+tr td.focus{color:#174c95;background:#dcecff;font-weight:600}
+.source{border-radius:10px 10px 0 0;background:#20394b;color:#bcd3de;padding:11px 16px;justify-content:space-between;font-weight:400;overflow-wrap:anywhere}
+pre{margin:0 0 15px;background:#122737;color:#e3edf4;border-radius:0 0 10px 10px;padding:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 ui-monospace,Consolas,monospace}
+pre span{display:flex;gap:16px;padding:1px 18px;min-height:1.5em}
+pre i{color:#90afc2;font-style:normal;user-select:none;flex:none}
+pre .hi{background:#154f50;color:#d0ffec;box-shadow:inset 4px 0 #53deaf}
+pre .hi i{color:#94ead0}
+footer{color:var(--muted);justify-content:space-between;font-weight:400}
+details{margin-top:12px;font-size:13px;color:var(--muted)}
+summary{cursor:pointer}
+details pre{margin-top:8px;padding:15px}
+@media(max-width:900px){section{grid-template-columns:1fr} article{min-height:0;border:0;border-bottom:1px solid var(--line)} article,aside{padding:14px} main{padding-top:10px}.flow{gap:4px;font-size:12px}nav{gap:6px}button{padding:7px 10px}.source{font-size:12px}#progress button{width:15px}pre span{gap:9px;padding:1px 10px}pre{font-size:13px}td,th{padding:6px 3px;font-size:14px}h2{font-size:19px}}
+@media(min-width:901px) and (max-height:800px){main{padding-top:12px} header{padding-bottom:10px}h1{font-size:29px;margin:12px 0 4px}section{margin:12px 0}article,aside{padding:16px}article{min-height:232px}article p{margin-bottom:12px}h2{margin:6px 0}.source{padding:7px 16px}pre{padding:8px 0}td,th{padding:6px 4px}}
+</style>
+<main>
+<header><b>ASCEND 950　/　反向传播实验</b><nav><button id="a">01　SFAG · 累加</button><button id="b">02　SMLAG · 流水</button></nav></header>
+<h1 id="title"></h1><p id="subtitle"></p>
+<section>
+<article>
+<div aria-live="polite"><small id="phase"></small><h2 id="heading"></h2><p id="desc"></p></div>
+<div class="controls"><div id="progress"></div><button id="prev">上一步</button><button id="next">下一步 →</button></div>
+</article>
+<aside id="state"></aside>
+</section>
+<div class="source"><span id="file"></span><span id="page"></span></div>
+<pre id="code"></pre>
+<footer><span>CANN ops-transformer · 97178c84 · arch35</span><span>← → 切换步骤　·　按数字键跳转</span></footer>
+<details><summary>源码版权与 CANN 开源软件许可协议</summary><pre>/**
+ * Copyright (c) 2025 Huawei Technologies Co., Ltd.
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the &quot;License&quot;).
+ * Please refer to the License for details. You may not use this file except in compliance with the License.
+ * THIS SOFTWARE IS PROVIDED ON AN &quot;AS IS&quot; BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * See LICENSE in the root of the software repository for the full text of the License.
+ */
+
+CANN Open Software License Agreement Version 2.0
+
+This CANN Open Software License Agreement Version 2.0 (hereinafter referred to as this &quot;Agreement&quot;) is a legal agreement between you and Huawei, and it governs your use, modification, or distribution of CANN Open Software (hereinafter referred to as &quot;Software&quot;). Please read this Agreement carefully.
+
+If you are entering into this Agreement on behalf of a company or other legal entity, you represent that you have the legal authority to bind that entity to this Agreement, in which case &quot;you&quot; will mean the entity you represent.
+
+BY DOWNLOADING, INSTALLING, OR USING THE SOFTWARE, YOU AGREE YOU HAVE FULLY UNDERSTOOD AND ACCEPTED THE TERMS CONTAINED HEREIN. IF YOU DO NOT AGREE TO ANY OF THE TERMS OF THIS AGREEMENT, OR IF YOU DO NOT QUALIFY FOR AGREEING TO THIS AGREEMENT, YOU ARE NOT AUTHORIZED TO AND SHALL NOT DOWNLOAD, INSTALL, OR MAKE ANY USE OF THE SOFTWARE.
+
+1. Definition
+
+1.1   Software means the APIs, source code files, binaries, and related documents of Compute Architecture for Neural Networks(&quot;CANN&quot;) that are licensable by Huawei, and provided and licensed under this Agreement.
+
+1.2   Huawei AI Processors mean AI chipsets (i) branded with &quot;Ascend&quot;, &quot;Kirin&quot;,&quot; Yueying&quot; or other brands owned or controlled by Huawei; or (ii) manufactured (including have manufactured), supplied (including have supplied) or designed (including have designed) by Huawei.
+
+2.  Grant of Intellectual Property Rights
+2.1 Subject to the terms and conditions of this Agreement, including your full compliance thereof, Huawei hereby grants you a limited, worldwide, royalty-free, non-transferable, non-sublicensable, and revocable license for you to (i) download, use, modify, integrate, and distribute the Software or its derivative works for the purpose of developing software solely for use in systems with Huawei AI Processors and/or Software, and (ii) distribute any software developed based upon Software and/or its derivative works solely for use in systems with Huawei AI Processors and/or Software.
+
+3.  Restrictions
+3.1 You are not authorized to, and shall not use, modify, or distribute this Software or its derivative works for any other purposes than those expressly permitted by this Agreement. You shall not make any use of the Software or its derivative works to develop or distribute any software for use in systems with processors other than Huawei AI Processors. All rights not expressly granted herein are expressly reserved by Huawei.
+
+3.2 You are not authorized to, and shall not remove, obscure, or alter any copyright or other notices in this Software or any part of it.
+
+3.3 Distribution Restrictions
+You may distribute the Software or its derivative works in any medium, whether in source or executable forms, for the purpose stipulated in Section 2; provided that you provide recipients with a copy of this Agreement, and retain all notices in the Software.
+
+4. Disclaimer of Warranty and Limitation of Liability
+THE SOFTWARE IS PROVIDED WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. IN NO EVENT SHALL HUAWEI OR ANY OTHER COPYRIGHT HOLDER BE LIABLE TO YOU FOR ANY DAMAGES, INCLUDING, BUT NOT LIMITED TO ANY DIRECT, OR INDIRECT, SPECIAL OR CONSEQUENTIAL DAMAGES ARISING FROM YOUR USE OR INABILITY TO USE THE SOFTWARE, IN WHOLE OR IN PART, NO MATTER HOW IT IS CAUSED OR THE LEGAL THEORY IT IS BASED ON, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+
+5. Termination
+5.1 This Agreement will continue to apply until terminated by either you or Huawei as described below:
+a．You may terminate this Agreement by ceasing your use of the Software;
+b.  Huawei may at any time, terminate this Agreement if: (i) you fail to comply with any term of this Agreement; or (ii) you directly or indirectly initiate any legal proceeding against any individual or entity by alleging that the Software or any part of it infringes your intellectual property rights.
+5.2 By termination, all the rights granted to you under this Agreement are terminated, and you shall cease to use and delete this Software or any derivative works immediately. All rights granted to you under this Agreement shall hereby be void ab initio in the event of termination in accordance with Section 5.1. b above. Huawei reserves the right to pursue any and all legal remedies available to enforce the terms and conditions of this Agreement or to protect Huawei’s intellectual property rights for such breach or violation. All provisions shall survive the termination of this Agreement except for Section 2 and Section 3.3.
+
+6. MISCELLANEOUS
+If the application of any provision of this Agreement to any particular facts or circumstances is held to be invalid or unenforceable by a court of competent jurisdiction, then (a) the validity and enforceability of such provision as applied to any other particular facts or circumstances and the validity of other provisions of this Agreement shall not in any way be affected or impaired thereby and (b) such provision shall be enforced to the maximum extent possible so as to affect the intent of the you and Huawei and reformed without further action by you and Huawei to the extent necessary to make such provision valid and enforceable.
+
+END OF THE TERMS AND CONDITIONS
+</pre></details>
+</main>
+<script>
+const files={"k": {"name": "sparse_flash_attention_grad_kernel.h", "data": {"131": "        Buffer<BufferType::L1, SyncType::NO_SYNC> dSL1Buffer = this->dSL1Buf.Get();", "132": "        Buffer<BufferType::L1, SyncType::NO_SYNC> pL1Buffer = this->pL1Buf.Get();", "133": "        this->vecBlock.ProcessVec3(dSL1Buffer, mm1ResTensor, mm2ResTensor, this->constInfo, runInfo);", "134": "        CrossCoreSetFlag<SYNC_MODE, PIPE_MTE3>(SYNC_V3_TO_C3_FLAG);", "135": "        this->vecBlock.ProcessVec4(pL1Buffer, mm2ResTensor, this->constInfo, runInfo);", "136": "        CrossCoreSetFlag<SYNC_MODE, PIPE_MTE3>(SYNC_V4_TO_C5_FLAG);", "137": "    }", "138": "}", "139": "", "140": "template <typename CubeBlockType, typename VecBlockType>", "141": "__aicore__ inline void FlashAttentionScoreGradKernel<CubeBlockType, VecBlockType>::ProcessMm345(FagRunInfo& runInfo)", "142": "{", "143": "    if (runInfo.taskStep != TASK_C1C2) {", "144": "        return;", "145": "    }", "146": "    if ASCEND_IS_AIC {", "147": "        CrossCoreWaitFlag<SYNC_MODE, PIPE_MTE1>(SYNC_V3_TO_C3_FLAG);", "148": "        CrossCoreWaitFlag<SYNC_MODE, PIPE_MTE1>(16 + SYNC_V3_TO_C3_FLAG);", "149": "", "150": "        this->template IterateMmDsK<CALC_TYPE, BaseClass::IS_DQ_WRITE_UB>(", "151": "            this->dqWorkSpaceGm, this->selectedKWorkSpaceGm, this->dSL1Buf, this->constInfo, runInfo);"}}, "c": {"name": "sparse_flash_attention_grad_block_cube_nle64.h", "data": {"255": "    l0cBufferManager.Init(pipe, L0C_MAX_SIZE);", "256": "    if (IsDqNopeL0CResident()) {", "257": "        uint32_t mAlign = AlignTo16(constInfo.commonConstInfo.gSize);", "258": "        uint32_t dqNopeSize = mAlign * constInfo.commonConstInfo.dSize * sizeof(CALC_TYPE);", "259": "        dqNopeL0CBuf.Init(l0cBufferManager, dqNopeSize);", "260": "        workL0CBuf.Init(l0cBufferManager, (L0C_MAX_SIZE - dqNopeSize) / NUM_TWO);", "261": "    } else {", "262": "        commonl0CBuf.Init(l0cBufferManager, L0C_MAX_SIZE / NUM_TWO);", "263": "    }", "264": "}", "420": "    Buffer<BufferType::L0C> dqNopeBuf = dqNopeL0CBuf.Get();", "421": "    if (!runInfo.isS1IdxNoChange) {", "422": "        dqNopeBuf.Wait<HardEvent::FIX_M>();", "423": "    }", "424": "    MMParam nopeParam = {(uint32_t)constInfo.commonConstInfo.gSize,", "425": "                         nopeN,", "426": "                         (uint32_t)runInfo.commonRunInfo.s2RealSize,", "427": "                         false,", "428": "                         false,", "429": "                         true,", "430": "                         !runInfo.isS1IdxNoChange};", "431": "    MatmulBase<INPUT_TYPE, INPUT_TYPE, CALC_TYPE, CUBE_BASEM, CUBE_BASEN, DQ_L0_SPLIT_K, ABLayout::MK, ABLayout::KN>(", "432": "        dSL1Buffer.GetTensor<INPUT_TYPE>(), kL1Tensor, l0aBuf, l0bBuf, dqNopeBuf.GetTensor<CALC_TYPE>(), nopeParam);", "433": "    if (!runInfo.isNextS1IdxNoChange) {", "434": "        dqNopeBuf.Set<HardEvent::M_FIX>();", "435": "        dqNopeBuf.Wait<HardEvent::M_FIX>();", "436": "        FixpipeParamsC310<CO2Layout::ROW_MAJOR> fixpipeParams;", "437": "        fixpipeParams.nSize = nopeN;", "438": "        fixpipeParams.mSize = constInfo.commonConstInfo.gSize;", "439": "        fixpipeParams.srcStride = AlignTo16(fixpipeParams.mSize);", "440": "        fixpipeParams.dstStride = constInfo.dTotalSize;", "441": "        fixpipeParams.dualDstCtl = 0;", "442": "        fixpipeParams.params.ndNum = 1;", "443": "        fixpipeParams.params.srcNdStride = 0;", "444": "        fixpipeParams.params.dstNdStride = 0;", "445": "        Fixpipe<T, CALC_TYPE, DQ_FIXPIPE_CONFIG>(outTensor[runInfo.queryOffsetWithRope],", "446": "                                                 dqNopeBuf.GetTensor<CALC_TYPE>(), fixpipeParams);", "447": "        dqNopeBuf.Set<HardEvent::FIX_M>();", "448": "    }", "449": "", "450": "    Buffer<BufferType::L0C> ropeBuf = workL0CBuf.Get();", "451": "    ropeBuf.Wait<HardEvent::FIX_M>();", "452": "    MMParam ropeParam = {(uint32_t)constInfo.commonConstInfo.gSize,", "453": "                         ROPE_D_64,", "454": "                         (uint32_t)runInfo.commonRunInfo.s2RealSize,", "455": "                         false,", "456": "                         false,", "457": "                         true,", "458": "                         true};", "459": "    MatmulBase<INPUT_TYPE, INPUT_TYPE, CALC_TYPE, CUBE_BASEM, CUBE_BASEN, DQ_L0_SPLIT_K, ABLayout::MK, ABLayout::KN>(", "460": "        dSL1Buffer.GetTensor<INPUT_TYPE>(), kL1Tensor[kvNzC0Stride * nopeN], l0aBuf, l0bBuf,", "461": "        ropeBuf.GetTensor<CALC_TYPE>(), ropeParam);", "462": "    ropeBuf.Set<HardEvent::M_FIX>();", "463": "    ropeBuf.Wait<HardEvent::M_FIX>();", "464": "    FixpipeParamsC310<CO2Layout::ROW_MAJOR> ropeFixpipe;", "465": "    ropeFixpipe.nSize = ROPE_D_64;", "466": "    ropeFixpipe.mSize = constInfo.commonConstInfo.gSize;", "467": "    ropeFixpipe.srcStride = AlignTo16(ropeFixpipe.mSize);", "468": "    ropeFixpipe.dstStride = constInfo.dTotalSize;", "469": "    ropeFixpipe.dualDstCtl = 0;", "470": "    ropeFixpipe.params.ndNum = 1;", "471": "    ropeFixpipe.params.srcNdStride = 0;", "472": "    ropeFixpipe.params.dstNdStride = 0;", "473": "    SetAtomicAdd<CALC_TYPE>();", "474": "    Fixpipe<T, CALC_TYPE, DQ_FIXPIPE_CONFIG>(outTensor[runInfo.queryOffsetWithRope + nopeN],", "475": "                                             ropeBuf.GetTensor<CALC_TYPE>(), ropeFixpipe);", "476": "    SetAtomicNone();", "477": "    ropeBuf.Set<HardEvent::FIX_M>();"}}, "m": {"name": "sparse_flash_mla_grad_kernel.h", "data": {"173": "    ProcessKVPrefetch(runInfos[taskId & 3]);", "174": "    if (taskId > 0) {", "175": "        ProcessCube12(runInfos[(taskId + 3) & 3]);", "176": "    }", "177": "    if (taskId > 1) {", "178": "        ProcessNotFirst(runInfos[(taskId + 2) & 3]);", "179": "    }", "180": "    if (taskId > 2) {", "181": "        ScatterAddUnDeter(runInfos[(taskId + 1) & 3]);", "182": "    }", "626": "    // Drain exactly the outstanding stages, including cores with only one task.", "627": "    if (taskId > 0) {", "628": "        ProcessCube12(runInfos[(taskId - 1) & 3]);", "629": "    }", "630": "    if (taskId > 1) {", "631": "        ProcessNotFirst(runInfos[(taskId - 2) & 3]);", "632": "    }", "633": "    if (taskId > 2) {", "634": "        ScatterAddUnDeter(runInfos[(taskId - 3) & 3]);", "635": "    }", "636": "    if (taskId > 0) {", "637": "        ProcessNotFirst(runInfos[(taskId - 1) & 3]);", "638": "    }", "639": "    if (taskId > 1) {", "640": "        ScatterAddUnDeter(runInfos[(taskId - 2) & 3]);", "641": "    }", "642": "    if (taskId > 0) {", "643": "        ScatterAddUnDeter(runInfos[(taskId - 1) & 3]);", "644": "    }"}}};
+const $=id=>document.getElementById(id);
+const steps=[
+ ['第 1 块','谁把 dS 交给 Cube？','P11 · P40','向量核 AIV 算出注意力分数的梯度 dS，把它送到矩阵核的输入缓冲区 L1。第 134 行发出就绪信号。两个 AIV 各负责一部分，矩阵核 AIC 在第 147–148 行等齐两个信号，才能计算 dQ = dS × K。','k',[133,134,146,147,148,150,151],[134,147,148],['AIV','L1'],['—',0,'—',0],'本轮取 dS = 2，K 两列取 3 和 1。'],
+ ['第 1 块','普通列：先把 6 留在片上','P11 · P15 · P27','在 PPT 上沿着 L1 → L0A / L0B → Cube 读。MatmulBase 封装了输入搬运和矩阵乘。第 430 行的 ! 表示取反：前面没有同一条 Q 的结果，所以这次从零开始。第 433 行判断还有下一块，跳过写回。','c',[420,421,422,423,424,425,426,427,428,429,430,431,432,433],[430,431,433],['Cube','L0C'],[6,0,'—',0],'第 0 列：0 + 2 × 3 = 6。GM 是全局内存。'],
+ ['第 1 块','旋转位置编码列：把 2 加到 GM','P27 · P52','RoPE 分量借用另一块临时空间。SetAtomicAdd 打开原子加，Fixpipe 把结果加到全局内存的工作区，SetAtomicNone 随后关闭原子加。普通列的 6 仍留在 L0C。','c',[450,451,459,460,461,462,463,473,474,475,476,477],[473,474,476],['Fixpipe','GM'],[6,0,2,2],'第 512 列：0 + 2 × 1 = 2。临时空间写完可复用。'],
+ ['第 2 块','普通列：怎样让 6 变成 4？','P27 · P34–35','同一条 Q 继续计算，isS1IdxNoChange 为真。第 430 行取反得到 false，矩阵乘保留旧结果。现在 isNextS1IdxNoChange 为假，第 433 行允许进入写回分支。','c',[420,421,422,423,430,431,432,433,434,435],[430,433],['Cube','L0C'],[4,0,'—',2],'本轮 dS = −2，K 两列取 1 和 4。普通列：6 − 2 × 1 = 4。'],
+ ['第 2 块','普通列：只写回一次','P34–35 · P52','M_FIX 让 Fixpipe 等矩阵乘完成，再把 4 写到工作区。第 447 行的 FIX_M 告诉下一条 Q：旧值已搬完，可以覆盖这块 L0C 了。两个信号保护的方向相反。','c',[433,434,435,436,437,438,445,446,447,448],[434,435,445,447],['Fixpipe','GM'],['—',4,'—',2],'普通列已写回。表中 “—” 表示尚无有效值或旧值已可覆盖。'],
+ ['第 2 块','旋转位置编码列：第二次原子加','P27 · P52','临时空间只保存本轮的 −8。上轮的 2 已在 GM，所以这次加完得到 −6。两列最后都得到两块之和，只是累加的位置不同。试想一个问题：如果把第 430 行固定为 true，普通列最后会是多少？','c',[450,459,460,461,462,463,473,474,475,476,477],[473,474,476],['Fixpipe','GM'],['—',4,-8,-6],'第 512 列：2 + (−2) × 4 = −6。两列的写回次数分别为 1 和 2。'],
+ ['复盘','如果每轮都清零，普通列只剩 −2','P27 · P82','第一块的 6 会丢失。若 64 个头都要算，普通部分占 64 × 512 × 4 B = 128 KiB。源码把剩余的 128 KiB 均分给两个工作槽。若再常驻 64 列，还要多占 16 KiB，需要重新检查其他矩阵乘的空间。','c',[255,256,257,258,259,260,261,262,263,264],[258,259,260],['L0C'],['—',4,'—',-6],'示例只取一行两列，缩放系数为 1，其余位置的贡献为 0。']
+];
+const stages=['预取 KV','前两次矩阵乘','向量与梯度计算','散写'];
+const commentary=[
+ '第 173 行先准备第 0 块。此时还没有准备好的旧块，下面三个 if 都不进入。',
+ '第 1 块进入预取。第 0 块已能计算 dO Vᵀ 和 QKᵀ，分别用于求 dP 和恢复注意力概率 P。',
+ '第 0 块进入 ProcessNotFirst，向量核恢复 P、求 dS，矩阵核再算梯度。第 1、2 块各自推进一步。',
+ '看蓝色的第 0 块：它现在才把梯度加回对应位置。同一轮调度涉及四个块；两个计算阶段都用 Cube，不能据此推算有四倍加速。',
+ '没有新块了，循环外的收尾代码仍要处理三个阶段。第 3 块做前两次矩阵乘，第 2 块算梯度，第 1 块散写。',
+ '第 3 块计算梯度，第 2 块散写。如果此时结束，最后一块的结果还没有加回去。',
+ '第 643 行完成最后一次散写。四个块全部完成，才能释放这组同步资源。'
+];
+let mode=0,n=0;
+function snippet(id,lines,hot){
+ let f=files[id];
+ $('file').textContent=f.name+' : '+lines[0]+'–'+lines.at(-1);
+ const code=$('code');code.replaceChildren();
+ const indent=Math.min(...lines.map(i=>f.data[i].search(/\S/)).filter(v=>v>=0));
+ lines.forEach((i,j)=>{
+   if(j && i>lines[j-1]+1){let el=document.createElement('span');el.textContent='  ⋮';code.append(el)}
+   const el=document.createElement('span'),num=document.createElement('i');
+   num.textContent=i;el.append(num,document.createTextNode(f.data[i].slice(indent)));
+   if(hot.includes(i))el.className='hi';code.append(el);
+ });
+}
+function draw(){
+ $('a').setAttribute('aria-pressed',mode===0);$('b').setAttribute('aria-pressed',mode===1);
+ $('title').textContent=mode?'四块 KV 怎么交错执行？':'同一条 Q，为什么有的列写一次，有的写两次？';
+ $('subtitle').textContent=mode?'SMLAG　·　CUBE_BASEN = 64，非确定性分支。按调度顺序读代码，每一步不代表固定的硬件周期。':'SFAG　·　每个 KV 头对应不超过 64 个查询头，启用 RoPE，非确定性分支。缩放取 1，只看 dQ 一行中的两列。';
+ $('prev').disabled=n===0;$('next').textContent=n<6?'下一步 →':mode?'重看流水':'看流水 →';
+ $('progress').replaceChildren();
+ for(let j=0;j<7;j++){
+   let b=document.createElement('button');b.setAttribute('aria-label','第 '+(j+1)+' 步');b.setAttribute('aria-pressed',j===n);
+   if(j<n)b.className='done';b.onclick=()=>go(mode,j);$('progress').append(b)
+ }
+ const show=(phase,title,text,page)=>{
+  $('phase').textContent='0'+(n+1)+' / 07　'+phase;$('heading').textContent=title;$('desc').textContent=text;$('page').textContent='PPT　'+page
+ };
+ if(!mode){
+   const [phase,title,page,text,file,lines,hot,active,v,note]=steps[n];
+   show(phase,title,text,page);snippet(file,lines,hot);
+   const flow=['AIV','L1','Cube','L0C','Fixpipe','GM'].map(x=>'<span class="'+(active.includes(x)?'on':'')+'">'+x+'</span>').join('→');
+   const cell=j=>'<td class="'+(n&&steps[n-1][8][j]!==v[j]&&v[j]!=='—'?'on':'')+'">'+v[j]+'</td>';
+   $('state').innerHTML='<div class="flow">'+flow+'</div><table><tr><th>观察位置</th><th>L0C · 片上</th><th>GM · 工作区</th></tr><tr><td>普通列 0</td>'+cell(0)+cell(1)+'</tr><tr><td>RoPE 列 512</td>'+cell(2)+cell(3)+'</tr></table><p>'+note+'</p>';
+ }else{
+   show(n<4?'循环内':'循环后收尾', ['第 0 块先进入','两块分别做什么？','第三个阶段开始','四个阶段都有任务','停止预取，继续计算','还有两块没写完','第 3 块完成散写'][n],commentary[n],'P34–35 · P82');
+   let rows='<tr><th>调度轮次</th><th>预取 KV</th><th>前两乘</th><th>求梯度</th><th>散写</th></tr>';
+   for(let r=0;r<7;r++){
+    rows+='<tr class="'+(r===n?'on':'')+'"><td>'+(r<4?r:'收尾 '+(r-3))+'</td>';
+    for(let i=0;i<stages.length;i++){const t=r-i;rows+='<td class="'+(t===0?'focus':'')+'">'+(t>=0&&t<4?'块 '+t:'·')+'</td>'}
+    rows+='</tr>'
+   }
+   $('state').innerHTML='<table>'+rows+'</table><p>绿色是当前轮，蓝色跟踪第 0 块。前两乘指 dO Vᵀ 和 QKᵀ。</p>';
+   const range=(l,h)=>Array.from({length:h-l+1},(_,i)=>i+l);
+   snippet('m',n<4?range(173,182):range(626,644),n<4?[173,175,178,181].slice(0,n+1):[[628,631,634],[637,640],[643]][n-4]);
+ }
+}
+function go(m,i){mode=m;n=Math.min(6,Math.max(0,i));draw()}
+$('a').onclick=()=>go(0,0);$('b').onclick=()=>go(1,0);$('prev').onclick=()=>go(mode,n-1);
+$('next').onclick=()=>n<6?go(mode,n+1):go(1,0);
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click();if(/^[1-7]$/.test(e.key))go(mode,+e.key-1)});
+draw()
+</script>
+</html>

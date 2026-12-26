@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.1",
+  "case_id": "vlm_video_framebi_4k",
+  "source": {
+    "kind": "synthetic",
+    "reference": "https://github.com/Video-MME/Video-MME",
+    "revision": "frame_bi_8x256_text_2048_v1"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 4096,
+    "L_kv": 4096,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "composite",
+    "encoding": "parameters",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "combine_op": "union",
+    "components": [
+      {
+        "kind": "causal"
+      },
+      {
+        "kind": "bidirectional_spans",
+        "spans": [
+          [0, 256],
+          [256, 512],
+          [512, 768],
+          [768, 1024],
+          [1024, 1280],
+          [1280, 1536],
+          [1536, 1792],
+          [1792, 2048]
+        ]
+      }
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 8651776
+  },
+  "inputs": {
+    "seed": 23,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "验证多模态视频理解（VLM）中“多帧视觉块内双向可见 + 后续文本严格因果”的混合掩码与 Full/Partial/Empty 三态执行",
+  "survey": {
+    "scene": "多模态视频理解（VLM）",
+    "source_rule": "参照 Video-MME / Qwen-VL 帧内双向+文本因果规则构造；Q/K/V 本地生成。",
+    "structure": "8 帧视觉块（每帧 256 token 块内双向）+ 2048 文本 token 因果，总长 4096",
+    "reproduce": "纯参数化组合规则，meta.json 内联 bidirectional_spans 与 causal 并集"
+  }
+}

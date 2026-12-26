@@ -1,0 +1,5 @@
+case,scores_all_heads,active_128x128,idx0_full_entries,idx1_entries,history_q_runs
+shared,1052672,24,1040,3072,8
+interleaved,1052672,80,1040,3072,1024
+striped16,1052672,80,1040,3072,64
+shared_stride8,1052672,24,1040,3072,1024

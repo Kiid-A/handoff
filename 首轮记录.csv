@@ -1,0 +1,8 @@
+﻿日期,950型号,CANN版本,ops-transformer版本,输入,分工,layoutSparsePattern,residualBlockMode,索引,计数,确定性,容差说明,非有限值数量,dQ_max_abs,dK_max_abs,dV_max_abs,dQ_rel_L2,dK_rel_L2,dV_rel_L2,最大误差位置,预热次数,计时次数,就绪中位_us,就绪P90_us,反表构建_us,传输_us,Metadata_us,完整反向中位_us,完整反向P90_us,峰值工作区_MiB,时间线或日志,结论与下一步,索引顺序,设备核时间_us,L2读写,HBM读写,最慢核_us,备注
+,,,,shared.npz,QSAG,0,1,idx0,count0,关,,,,,,,,,,10,50,,,,,,,,,,,原始,,,,,
+,,,,shared.npz,GSAG,1,0,idx1,count1,关,,,,,,,,,,10,50,,,,,,,,,,,升序,,,,,
+,,,,interleaved.npz,QSAG,0,1,idx0,count0,关,,,,,,,,,,10,50,,,,,,,,,,,原始,,,,,
+,,,,interleaved.npz,GSAG,1,0,idx1,count1,关,,,,,,,,,,10,50,,,,,,,,,,,升序,,,,,
+,,,,striped16.npz,QSAG,0,1,idx0,count0,关,,,,,,,,,,10,50,,,,,,,,,,,原始,,,,,
+,,,,striped16.npz,GSAG,1,0,idx1,count1,关,,,,,,,,,,10,50,,,,,,,,,,,升序,,,,,
+,,,,shared_stride8.npz,GSAG,1,0,idx1,count1,关,,,,,,,,,,10,50,,,,,,,,,,,仅历史Q步长8,,,,,

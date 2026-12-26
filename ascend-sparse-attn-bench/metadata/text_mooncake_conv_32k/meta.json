@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_mooncake_conv_32k",
+  "source": {
+    "kind": "corpus_derived",
+    "reference": "https://github.com/kvcache-ai/Mooncake/blob/2e4f2c8fbf63d78d2f9594e59e4504b3d5f488af/FAST25-release/traces/conversation_trace.jsonl",
+    "revision": "commit:2e4f2c8fbf63d78d2f9594e59e4504b3d5f488af; lines:1-6"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 32378,
+    "L_kv": 32378,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "document_causal",
+    "encoding": "cu_seqlens",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "cu_seqlens": [
+      0, 6758, 14080, 21316, 23606, 30366, 32378
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 103332083
+  },
+  "inputs": {
+    "seed": 37,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "来自 Mooncake FAST'25 真实线上对话流量的连续批处理打包（6 条长短混排请求，2012~7322 token，总长 32378），检验长对话并发下的跨请求空块跳过与 Full/Partial 混合调度",
+  "survey": {
+    "scene": "在线服务 / 真实对话打包（Mooncake）",
+    "source_rule": "cu_seqlens 直接取自 Mooncake FAST'25 conversation_trace.jsonl 固定 commit 前 6 条真实请求 input_length；Q/K/V 本地生成。",
+    "structure": "6 段真实线上对话因果打包（2012~7322 token，总长 32378）",
+    "reproduce": "固定 commit 2e4f2c8f 的前 6 条 input_length 已内联于 meta.json"
+  }
+}

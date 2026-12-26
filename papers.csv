@@ -1,0 +1,6 @@
+﻿会议,论文,读哪里,带着什么问题读,原文
+PVLDB 18(2),Can Graph Reordering Speed Up Graph Neural Network Training? An Experimental Study,重排质量、训练时间及预处理成本,动态索引只用一次时，顺序带来的收益能否覆盖重排？,https://www.vldb.org/pvldb/vol18/p293-merkel.pdf
+OSDI 2012,PowerGraph: Distributed Graph-Parallel Computation on Natural Graphs,§5，图7、8,固定连接，把边交给不同任务时，一个 Q 或 KV 出现在多少个任务中？,https://www.usenix.org/system/files/conference/osdi12/osdi12-final-167.pdf
+SC 2023,High-Performance and Programmable Attentional Graph Neural Networks with Global Tensor Formulations,§6.2、图5，前反向依赖与融合,哪些中间结果可以不落到全局内存？哪些必须先做整行归约？,https://htor.inf.ethz.ch/publications/img/besta-sc23-gnn.pdf
+ICML 2024,"I/O Complexity of Attention, or How Optimal is FlashAttention?",快存容量与头维的关系,稠密注意力的访存下界依赖哪些假设？稀疏情形还要保留哪些结构信息？,https://proceedings.mlr.press/v235/saha24a.html
+SC 2026,Towards High-Performance Sparse Graph Attention on Dense Tensor Core Units,会议摘要：按归约方向并行与在线测量,已有工作与按 Q/KV 分工的重合在哪里？,https://sc26.supercomputing.org/proceedings/papers/paper_pages/pap201.html

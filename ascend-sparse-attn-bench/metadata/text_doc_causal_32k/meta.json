@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_doc_causal_32k",
+  "source": {
+    "kind": "corpus_derived",
+    "reference": "https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/192ab2185289094fc556ec8ce5ce1e8e587154ca/ShareGPT_V3_unfiltered_cleaned_split.json",
+    "revision": "192ab2185289094fc556ec8ce5ce1e8e587154ca"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 32768,
+    "L_kv": 32768,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "document_causal",
+    "encoding": "cu_seqlens",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "cu_seqlens": [
+      0,
+      1838,
+      1926,
+      2386,
+      4639,
+      6937,
+      8680,
+      9137,
+      10468,
+      11159,
+      12748,
+      13900,
+      15999,
+      18142,
+      20272,
+      22580,
+      24549,
+      26395,
+      26652,
+      27144,
+      29197,
+      31177,
+      32481,
+      32768
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 29853966
+  },
+  "inputs": {
+    "seed": 17,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "跨文档空块跳过与块内边界"
+}

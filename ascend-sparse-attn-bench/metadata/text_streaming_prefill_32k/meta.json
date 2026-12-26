@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_streaming_prefill_32k",
+  "source": {
+    "kind": "synthetic",
+    "reference": "https://arxiv.org/abs/2309.17453",
+    "revision": "streaming_prefill_32k_sink4_win1024_v1"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 32768,
+    "L_kv": 32768,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "family": "composite",
+    "encoding": "parameters",
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "combine_op": "union",
+    "components": [
+      {
+        "kind": "causal_sink",
+        "count": 4
+      },
+      {
+        "kind": "causal_window",
+        "width": 1024
+      }
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 33157626
+  },
+  "inputs": {
+    "seed": 13,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "验证超长文本 Prefill 态的 Sink(4) + 局部滑窗(1024) 双带状稀疏（前 4 列全局可见 + 对角滑窗），与 Decode 版 128K 互补",
+  "survey": {
+    "scene": "规则长文本（Prefill Sink+滑窗）",
+    "source_rule": "按 StreamingLLM Sink(4) + Window(1024) 规则构造 32K Prefill 掩码；Q/K/V 本地生成。",
+    "structure": "前 4 列全局 Sink 与宽 1024 局部因果滑窗取并集（32768×32768，双带状稀疏）",
+    "reproduce": "纯参数化组合规则，meta.json 内联 causal_sink 与 causal_window 并集"
+  }
+}

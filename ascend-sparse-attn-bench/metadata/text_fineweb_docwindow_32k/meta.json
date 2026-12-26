@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_fineweb_docwindow_32k",
+  "source": {
+    "kind": "corpus_derived",
+    "reference": "https://huggingface.co/datasets/HuggingFaceFW/fineweb/tree/9bb295ddab0e05d785b879661af7260fed5140fc",
+    "revision": "9bb295ddab0e05d785b879661af7260fed5140fc"
+  },
+  "dtype": "bf16",
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 32768,
+    "L_kv": 32768,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "q_start": 0,
+  "mask": {
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "family": "composite",
+    "encoding": "parameters",
+    "combine_op": "intersect",
+    "components": [
+      {
+        "kind": "document",
+        "cu_seqlens": [
+          0,
+          142,
+          845,
+          1421,
+          1996,
+          2704,
+          3330,
+          3667,
+          3777,
+          4563,
+          4978,
+          5238,
+          5342,
+          5447,
+          5520,
+          5740,
+          5967,
+          6614,
+          7662,
+          9146,
+          9237,
+          9379,
+          9730,
+          10298,
+          10872,
+          11030,
+          11120,
+          11563,
+          11810,
+          12382,
+          12656,
+          12805,
+          12946,
+          13278,
+          13361,
+          13581,
+          13949,
+          14507,
+          15322,
+          24312,
+          24850,
+          25423,
+          26053,
+          26662,
+          26823,
+          27417,
+          27534,
+          27837,
+          28020,
+          30057,
+          30231,
+          31129,
+          31406,
+          32527,
+          32768
+        ]
+      },
+      {
+        "kind": "causal_window",
+        "width": 1024
+      }
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 17066802
+  },
+  "inputs": {
+    "seed": 17,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "purpose": "文档首行不跨界；从文档第 1025 个 token 起，窗口左端每步移动",
+  "survey": {
+    "scene": "文本 / 打包训练局部层",
+    "source_rule": "FineWeb 文档长度 / 同文档且在最近 1024 个位置",
+    "structure": "文档隔离与因果滑窗取交集",
+    "reproduce": "python datasets/build_rule_cases.py"
+  },
+  "variants": {
+    "dtypes": [
+      "fp16",
+      "bf16"
+    ],
+    "lengths": [
+      4096,
+      8192,
+      16384,
+      32768,
+      131072
+    ],
+    "by_length": {
+      "4096": {
+        "visible_elements": 1150720
+      },
+      "8192": {
+        "visible_elements": 2492854
+      },
+      "16384": {
+        "visible_elements": 5322247
+      },
+      "32768": {
+        "visible_elements": 17066802
+      },
+      "131072": {
+        "visible_elements": 67897739
+      }
+    },
+    "layout": "fineweb_prefix"
+  }
+}

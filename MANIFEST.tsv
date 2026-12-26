@@ -1439,7 +1439,7 @@ extra	418	references/qsag-ub/runs.csv
 extra	381	references/qsag-ub/waves.csv
 main	3857	tools/check_inputs.py
 main	1299	tools/paired.py
-main	0	tools/qgroup_replay.py
+main	2702	tools/qgroup_replay.py
 main	8627	tools/run_gbsag.py
 main	706	tools/union_count.py
 main	15442	上机测试清单.md

@@ -21,8 +21,9 @@ main	743	AGENT_PROMPT.md
 main	7982	CONTEXT.md
 main	9083	DATASETS.md
 main	4885	FILES.md
-main	4938	README.md
+main	5174	README.md
 main	1265	REPORT.md
+main	4839	TEAM.md
 main	4932	TODO.md
 main	1152	ascend-sparse-attn/AGENTS.md
 main	621	ascend-sparse-attn/CMakeLists.txt
@@ -1489,5 +1490,6 @@ main	8627	tools/run_gbsag.py
 main	1833	tools/test_train_shapes.py
 main	5310	tools/train_shapes.py
 main	706	tools/union_count.py
+main	1485	tools/work.sh
 main	15442	上机测试清单.md
 main	1088	首轮记录.csv

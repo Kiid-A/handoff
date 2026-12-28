@@ -1,0 +1,4 @@
+interface:
+  display_name: "系统科研：查新与证伪"
+  short_description: "查最接近的工作，用反例和最小对照判断一条研究假设是否值得继续"
+  default_prompt: "用 $systems-research-audit 审查当前研究假设：已有工作回答了什么，哪条反例最关键，什么结果会让我们停下来？"

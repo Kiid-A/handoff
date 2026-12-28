@@ -1,0 +1,4 @@
+interface:
+  display_name: "科学问题发现"
+  short_description: "从方向、论文、想法或异常中筛出值得研究的问题，设计能改变判断的首个对照"
+  default_prompt: "用 $research-discovery 找出当前最值得回答的一个科学问题，先找反例，再设计最小对照。若不值得继续，请直接说明。"

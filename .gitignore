@@ -6,6 +6,10 @@
 /experiments/msa2/
 /references/*
 !/references/flex-attention-950/
+!/references/h100/
+/references/h100/*
+!/references/h100/head_summary.csv
+!/references/h100/equal_summary.csv
 __pycache__/
 .pytest_cache/
 *.py[cod]

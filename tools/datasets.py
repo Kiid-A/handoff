@@ -42,11 +42,13 @@ def records():
         payload = BENCH / '.cache' / name / 'payload.npz' if 'payload' in m else None
         if name.startswith(('text_flashinfer_', 'text_mooncake_', 'text_serving_', 'text_streaming_sinkwindow_')):
             use = 'inference_trace_or_rule'
+        elif name.startswith('text_train_'):
+            use = 'train_template'
         elif name.startswith(('text_reference_', 'text_dsa_selected_')):
             use = 'unit_test'
         else:
             use = 'shape_stress'
-        how = mask['family'] if not payload else f"{mask['index_unit']}:{mask.get('block_size', 1)}"
+        how = mask['family'] if 'index_unit' not in mask else f"{mask['index_unit']}:{mask.get('block_size', 1)}"
         yield ('metadata', name, use, m['source']['kind'], m['dtype'], *(m['shape'][k] for k in DIMS),
                how, mask.get('head_axis', 'shared'), mask.get('coordinate', 'logical_kv'),
                'small' if payload else 'main', (payload or path).relative_to(ROOT),

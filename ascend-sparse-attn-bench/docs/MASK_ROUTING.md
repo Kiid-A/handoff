@@ -96,9 +96,9 @@ q5 合并没有减少准备次数，先试单位置。q548 合并后约为原来
 
 ## 4. 怎样复算与使用
 
-题库根目录运行 `python scripts/route_features.py > .cache/routes.csv`，需要全部索引附件。查看 [21 条用例的统计](route_features.csv) 和 [配对训练数据](TRAINING_PAIRS.md)。该脚本离线展开行，线上应复用规则参数或选择器已有计数。
+题库根目录运行 `python scripts/route_features.py > .cache/routes.csv`，需要全部索引附件。只看主仓库中的 [4K 训练模板](TRAINING_TEMPLATES.md)，运行 `python scripts/route_features.py --training`。查看 [42 条用例的统计](route_features.csv) 和 [配对训练数据](TRAINING_PAIRS.md)。该脚本离线展开行，线上应复用规则参数或选择器已有计数。
 
-- W1、W4、C4_pad64 按所有 KV 头求和；useful4 是有效比例。头共享时按副本数计，不同 KV 头分别展开。当前快照覆盖 shared、kv 及一对一头；同一 KV 头下不同 Q 头独立选列时脚本会要求明确分组。
+- W1、W4、C4_pad64 按所有 KV 头求和；useful4 是有效比例。头共享时按副本数计，不同 KV 头分别展开。`head_axis=query` 时，连续 G 个 Q 头对应一个 KV 头。W1 先合并同一位置上这 G 个头的可见列，W4 再合并相邻 4 个位置。有效分数逐头统计，块覆盖面积按组内并集乘 G。
 - density、fill64 分别以完整矩阵和非空块的界内面积为分母；fan64_mean 只平均被引用的 KV 块。KV_MiB 按每个活跃 64×64 块读满 64 个槽位，F_per_KV_byte 只计有效矩阵乘与 KV 读取。分页 DSA 的 576 维共享表示每槽计 1,152 字节。
 - 报告跨头数据用这份表。旧版 `trace_stats.py` 的单头估算及 `bwd_pref` 可供对照；执行计划还要看分组与梯度归属。
 

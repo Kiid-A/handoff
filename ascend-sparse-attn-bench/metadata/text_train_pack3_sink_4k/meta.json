@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_train_pack3_sink_4k",
+  "purpose": "第 4 档逐篇重置前 4 个位置，与篇内窗口重叠时只计一次。",
+  "source": {
+    "kind": "corpus_derived",
+    "reference": "datasets/fineweb_lengths.json",
+    "revision": "9bb295ddab0e05d785b879661af7260fed5140fc; rows [33,39); datasets/build_training_templates.py train-v1"
+  },
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 4096,
+    "L_kv": 4096,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "inputs": {
+    "seed": 41,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "dtype": "bf16",
+  "q_start": 0,
+  "mask": {
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "family": "composite",
+    "encoding": "parameters",
+    "combine_op": "union",
+    "components": [
+      {
+        "kind": "within_document",
+        "cu_seqlens": [
+          0,
+          83,
+          303,
+          671,
+          1229,
+          2044,
+          4096
+        ],
+        "rule": {
+          "combine_op": "union",
+          "components": [
+            {
+              "kind": "causal_window",
+              "width": 256
+            },
+            {
+              "kind": "causal_sink",
+              "count": 4
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 879296
+  }
+}

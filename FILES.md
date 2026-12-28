@@ -30,7 +30,7 @@ python3 -B experiments/operator-design/msa2_950_route.py --out runs/offline-rout
 | 路径 | 内容和使用限制 |
 |---|---|
 | ascend-sparse-attn-bench/.cache/training/ | 12 份短样本，第 0、7 步，小模型同一步的 Q/K/V、O、LSE、dO 和三个梯度；packed/ 再含两份 32K 文档打包（含/不含窗口）。来源与重算见 docs/TRAINING_PAIRS.md。短样本 B=2、Hq/Hkv=4/2、D/Dv=16/12，FP64；只迁移索引另造 D128 输入时须标合成并重算参考 |
-| ascend-sparse-attn-bench/.cache/ 其他目录 | 21 个场景中有 7 个依赖 payload.npz，均已收录。FlashInfer DSA q5/q124/q548 为推理索引，无对应训练梯度 |
+| ascend-sparse-attn-bench/.cache/ 其他目录 | 42 个场景中有 7 个依赖 payload.npz，均已收录。FlashInfer DSA q5/q124/q548 为推理索引，无对应训练梯度 |
 | experiments/ascendc-backward/annotated/ | 从这里开始.md、稀疏注意力反向流程.md、流程图与带 [950: 标记的前反向源码，供逐行阅读。以安装版核对代码分支 |
 | references/gbsa-forward/ | GBSA 前向及 Metadata，提交 97178c84edd13fb4d4684a7dca6bcde4ac87aeaf，和反向快照非同一版本。replay.py 是 CPU Union 对照 |
 | references/kv-backward/、outer-dispatch/、outer-pipeline/、qsag-ub/ | 反表恢复、调度与容量探针。one-result-slot.patch 仅为消融草案，不自动应用；qsag-ub 的额外输入可用其 fixtures.py 生成 |

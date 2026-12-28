@@ -43,6 +43,9 @@ def rule_counts(mask, length, q_start, lq):
             lo = offsets[doc]
             if kind == "document":
                 hi = offsets[doc + 1]
+        elif kind == "band":
+            lo = np.maximum(0, q - node["left"])
+            hi = np.minimum(length, q + node["right"] + 1)
         elif kind == "causal_window":
             lo = np.maximum(origin, hi - node["width"])
         elif kind == "causal_sink":

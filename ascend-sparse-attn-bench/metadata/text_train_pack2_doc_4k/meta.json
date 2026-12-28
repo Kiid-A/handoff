@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_train_pack2_doc_4k",
+  "purpose": "因果面积第 3 档：7 篇文档，篇间隔离。",
+  "source": {
+    "kind": "corpus_derived",
+    "reference": "datasets/fineweb_lengths.json",
+    "revision": "9bb295ddab0e05d785b879661af7260fed5140fc; rows [118,125); datasets/build_training_templates.py train-v1"
+  },
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 4096,
+    "L_kv": 4096,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "inputs": {
+    "seed": 41,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "dtype": "bf16",
+  "q_start": 0,
+  "mask": {
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "family": "document_causal",
+    "encoding": "cu_seqlens",
+    "cu_seqlens": [
+      0,
+      70,
+      263,
+      877,
+      2019,
+      2362,
+      3776,
+      4096
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 1973425
+  }
+}

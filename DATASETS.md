@@ -50,9 +50,17 @@ python3 -B tools/train_shapes.py --length 32768 --dtype bf16 --out runs/doc-32k
 
 要检验分工选择，可以用 `short` 第 0 步定方案，留第 7 步做初验。两步小模型样本无法给出目标模型各类选择的出现频率。在目标模型上，应跨层、跨步采集成对的索引和前反向张量，留出未参与调参的层和步，按实际频次比较含建表、归约和写回的完整反向时间。
 
+## 新增 4K 训练模板：先看哪一对
+
+[21 份模板](ascend-sparse-attn-bench/docs/TRAINING_TEMPLATES.md) 都在主仓库。用 `python3 -B ascend-sparse-attn-bench/scripts/route_features.py --training` 查看分组统计。按问题选一对：
+
+- **相邻 Q 能否合并读取？** `row4` 和 `row1` 的行列可见数、64×64 块填充率相同。每 4 行一组，前者需准备 606,208 行 KV，后者为 2,179,072 行。
+- **反向是否集中写同一位置？** `row4` 和 `hot` 要准备的 KV 行数相同，最热位置分别被 36 和 516 个任务引用。
+- **同一长度是否代表相同计算量？** FineWeb 长度表按文档因果面积分四档，各有篇内因果和 256 窗口两份。另有同组 Q 头部分重叠或互斥、逐行变长、偏好训练双回答、双向前缀等对照。
+
 ## 只有场景定义时能测什么
 
-[题库](ascend-sparse-attn-bench/metadata/README.md) 的 21 份 `meta.json` 中，14 份直接给规则或段界，7 份另需索引附件。它们描述谁能看谁，都没有配套训练梯度。
+[题库](ascend-sparse-attn-bench/metadata/README.md) 的 42 份 `meta.json` 中，29 份直接给规则或段界，6 份按参数生成块索引，7 份另需索引附件。它们描述谁能看谁，都没有配套训练梯度。
 
 - 查规则：文档样例看段界，STA 看三维邻域和块优先展平，VLM 看视觉帧内双向与后续文本因果能否同时满足。
 - 查分页：FlashInfer DSA 的 q5、q124、q548 记录推理时的物理槽位，GQA 分页记录页号。可统计重复访问和负载偏斜；槽位距离不表示两个 token 相隔多远。

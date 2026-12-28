@@ -26,6 +26,8 @@ def run(write_index, require_payloads):
         except (ValueError, OSError, BadZipFile) as e:
             raise ValueError(f"{case}: {e}") from e
         status = "纯规则" if "payload" not in m else ("附件未检查" if indices is None else "附件通过")
+        if m["mask"]["encoding"] == "generated":
+            status = "现场生成索引"
         if m["mask"]["encoding"] == "survey_descriptor":
             status = "调研描述"
         if "survey" in m:

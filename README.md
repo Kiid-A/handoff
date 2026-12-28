@@ -6,7 +6,7 @@
 
 ## 训练数据怎么选
 
-首轮用仓库里的合成对照。后续按 [训练数据指南](DATASETS.md) 选样本：[清单](datasets.csv) 将 4 份反向对照、14 份同一步训练快照和 21 个场景定义分开列出。`python3 -B tools/datasets.py` 可检查本地文件。缺扩展包不影响首轮，也不影响生成 4K、32K 文档打包的合成训练输入。
+首轮用仓库里的合成对照。后续按 [训练数据指南](DATASETS.md) 选样本：[清单](datasets.csv) 将 4 份反向对照、14 份同一步训练快照和 42 个场景定义分开列出。新增的 [21 个 4K 训练模板](ascend-sparse-attn-bench/docs/TRAINING_TEMPLATES.md) 可直接在本地生成掩码。`python3 -B tools/datasets.py` 可检查本地文件。缺扩展包不影响首轮，也不影响生成 4K、32K 文档打包的合成训练输入。
 
 ## 首次执行
 

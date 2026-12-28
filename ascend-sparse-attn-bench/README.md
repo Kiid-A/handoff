@@ -8,7 +8,7 @@
 - 收集算子验证所需的元数据、生成脚本，以及端到端测试所需的全量数据集链接。
 - 结合输入形状、掩码图和稀疏率，说明每个用例能检验什么。
 
-[掩码分类与执行选择](docs/MASK_ROUTING.md) · [21 条用例的分组统计](docs/route_features.csv) · [训练前反向样本与回放](docs/TRAINING_PAIRS.md)
+[掩码分类与执行选择](docs/MASK_ROUTING.md) · [4K 训练模板](docs/TRAINING_TEMPLATES.md) · [42 条用例的分组统计](docs/route_features.csv) · [训练前反向样本与回放](docs/TRAINING_PAIRS.md)
 
 ## 表 1　主流稀疏注意力场景
 

@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_train_band_4k",
+  "purpose": "双向局部注意力，左 128、右 127，越界截断。",
+  "source": {
+    "kind": "synthetic",
+    "reference": "datasets/build_training_templates.py",
+    "revision": "train-v1"
+  },
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 4096,
+    "L_kv": 4096,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "inputs": {
+    "seed": 41,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "dtype": "bf16",
+  "q_start": 0,
+  "mask": {
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "family": "composite",
+    "encoding": "parameters",
+    "combine_op": "union",
+    "components": [
+      {
+        "kind": "band",
+        "left": 128,
+        "right": 127
+      }
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 1032192
+  }
+}

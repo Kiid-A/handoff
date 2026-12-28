@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_train_ragged_4k",
+  "purpose": "历史预算逐行交替为 4、12，平均仍为 8。",
+  "source": {
+    "kind": "synthetic",
+    "reference": "datasets/build_training_templates.py",
+    "revision": "train-v1"
+  },
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 4096,
+    "L_kv": 4096,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "inputs": {
+    "seed": 41,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "dtype": "bf16",
+  "q_start": 0,
+  "mask": {
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "family": "selected_blocks",
+    "encoding": "generated",
+    "index_unit": "block",
+    "coordinate": "logical_kv",
+    "order": "index_asc",
+    "head_axis": "query",
+    "invalid_index": -1,
+    "block_size": 16,
+    "topk": 13,
+    "causal": true,
+    "generator": {
+      "kind": "cyclic_history",
+      "history_blocks": 128,
+      "group_rows": 4,
+      "step": 8,
+      "head_shift": 0,
+      "counts": [
+        4,
+        12
+      ]
+    }
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 296960
+  }
+}

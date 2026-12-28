@@ -30,6 +30,16 @@
 
 动态附件只含一个名为 indices 的有符号 int32 或 int64 数组，形状为 [B, H_index, L_q, topk]。head_axis 为 shared、kv、query 时，H_index 分别为 1、H_kv、H_q。coordinate 为 `logical_kv` 时索引指向逻辑 token；为 `paged_kv_slot` 时索引指向展平后的分页 KV cache 槽位（`page_idx * page_size + offset`，可附 `page_size` 字段），仅用于验证按指定槽位取 KV，不代表逻辑 token 距离，且不得声明 `causal=true`。-1 表示未填满的槽位，有效位置不得重复。index_asc 会检查有效索引严格递增。score_desc 保留上游给出的分数顺序，仅凭索引无法核实分数。causal 为真时，校验最终可见位置不能晚于 query。
 
+### 训练模板：双向窗口与合成块索引
+
+`composite` 新增叶子 `{"kind":"band","left":128,"right":127}`。第 `pos` 行可见闭区间 `[pos−left, pos+right]` 与有效 KV 范围的交集，左右宽度不计自身。见[双向窗口](metadata/text_train_band_4k/meta.json)。
+
+`selected_blocks` 可用 `encoding=generated` 替代外部附件。只接受合成全序列、`logical_kv`、`head_axis=query`、`index_asc`、`causal=true`。见[四行共享](metadata/text_train_row4_4k/meta.json)和[生成器](scripts/history_blocks.py)。`load_case` 直接返回 int32 索引 `[B,H_q,L_q,topk]`，同一规则应用于每个 batch，未用位置填 −1。
+
+- `generator.kind=cyclic_history`。前 `history_blocks` 块构成历史池。每一行都选当前块，块内做因果裁剪。历史池内的行不额外选块。
+- 历史池之后从 `r=0` 开始计行，`h` 为同一 KV 头下的 Q 头局部编号。从 `(floor(r/group_rows) × step + h × head_shift) mod history_blocks` 开始，循环选取 `counts[r mod len(counts)]` 个连续历史块，再将有效块号升序排列。`counts` 的最大值不能超过池大小，`topk` 至少再多 1 个槽位存当前块。
+- 规则只生成索引；分组读取后仍按各头各行的原索引计算。[训练模板清单和比较方式](docs/TRAINING_TEMPLATES.md)。
+
 ### 附件怎么找
 
 payload.uri 使用版本稳定的 obs:// 或 nas:// 地址，payload.sha256 是整个文件的 SHA-256。教学用 fixture:// 由仓库内生成器提供。把附件放到 .cache/<case_id>/payload.npz 后运行严格校验。元数据中不得写个人目录、密钥或临时签名链接。用例来自受限存储时，先取得数据访问权限。

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import jsonschema
 import numpy as np
+from history_blocks import generate as history_blocks
 from case_variants import documents, materialize, rule_counts
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +20,8 @@ def combine(node, k, pos):
     kind = node.get("kind")
     if kind == "causal":
         return k <= pos
+    if kind == "band":
+        return (k >= pos - node["left"]) & (k <= pos + node["right"])
     if kind == "causal_window":
         return (k <= pos) & (k > pos - node["width"])
     if kind == "causal_sink":
@@ -183,6 +186,8 @@ def load_case(case_id, require_payloads=False, root=ROOT, *, length=None, dtype=
                            for a,b in zip(offsets,offsets[1:]))
             if m["stats"]["visible_elements"] != expected:
                 raise ValueError("visible_elements 与文档边界不一致")
+    if mask["encoding"] == "generated":
+        return m, history_blocks(m)
     if "payload" not in m:
         if mask["empty_rows"] == "forbid" and (mask["semantics"] == "masked" or mask["family"] == "composite"):
             if np.any(rule_counts(mask, s["L_kv"], m["q_start"], s["L_q"]) == 0):

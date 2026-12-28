@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.1",
+  "case_id": "text_train_chunk_4k",
+  "purpose": "每 256 个位置内双向可见，可读全部历史段，不能读后续段。",
+  "source": {
+    "kind": "synthetic",
+    "reference": "datasets/build_training_templates.py",
+    "revision": "train-v1"
+  },
+  "shape": {
+    "B": 1,
+    "H_q": 32,
+    "H_kv": 8,
+    "L_q": 4096,
+    "L_kv": 4096,
+    "D_qk": 128,
+    "D_v": 128
+  },
+  "inputs": {
+    "seed": 41,
+    "distribution": "torch_cpu_standard_normal",
+    "dtype": "bf16"
+  },
+  "dtype": "bf16",
+  "q_start": 0,
+  "mask": {
+    "semantics": "visible",
+    "empty_rows": "forbid",
+    "family": "composite",
+    "encoding": "parameters",
+    "combine_op": "union",
+    "components": [
+      {
+        "kind": "causal"
+      },
+      {
+        "kind": "bidirectional_spans",
+        "spans": [
+          [
+            0,
+            256
+          ],
+          [
+            256,
+            512
+          ],
+          [
+            512,
+            768
+          ],
+          [
+            768,
+            1024
+          ],
+          [
+            1024,
+            1280
+          ],
+          [
+            1280,
+            1536
+          ],
+          [
+            1536,
+            1792
+          ],
+          [
+            1792,
+            2048
+          ],
+          [
+            2048,
+            2304
+          ],
+          [
+            2304,
+            2560
+          ],
+          [
+            2560,
+            2816
+          ],
+          [
+            2816,
+            3072
+          ],
+          [
+            3072,
+            3328
+          ],
+          [
+            3328,
+            3584
+          ],
+          [
+            3584,
+            3840
+          ],
+          [
+            3840,
+            4096
+          ]
+        ]
+      }
+    ]
+  },
+  "stats": {
+    "sparsity_baseline": "dense_q_by_kv",
+    "visible_elements": 8912896
+  }
+}

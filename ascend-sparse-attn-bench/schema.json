@@ -315,7 +315,19 @@
               "const": "selected_blocks"
             },
             "encoding": {
-              "const": "npz"
+              "enum": ["npz", "generated"]
+            },
+            "generator": {
+              "type": "object", "additionalProperties": false,
+              "required": ["kind", "history_blocks", "group_rows", "step", "head_shift", "counts"],
+              "properties": {
+                "kind": {"const": "cyclic_history"},
+                "history_blocks": {"type": "integer", "minimum": 1},
+                "group_rows": {"type": "integer", "minimum": 1},
+                "step": {"type": "integer", "minimum": 0},
+                "head_shift": {"type": "integer", "minimum": 0},
+                "counts": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 0}}
+              }
             },
             "index_unit": {
               "const": "block"
@@ -359,6 +371,15 @@
               "minimum": 1
             }
           },
+          "if": {"properties": {"encoding": {"const": "generated"}}},
+          "then": {
+            "required": ["generator"], "not": {"required": ["page_size"]},
+            "properties": {
+              "coordinate": {"const": "logical_kv"}, "order": {"const": "index_asc"},
+              "causal": {"const": true}, "head_axis": {"const": "query"}
+            }
+          },
+          "else": {"not": {"required": ["generator"]}},
           "required": [
             "semantics",
             "empty_rows",
@@ -663,6 +684,15 @@
     },
     "mask_node": {
       "oneOf": [
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["kind", "left", "right"],
+          "properties": {
+            "kind": {"const": "band"},
+            "left": {"type": "integer", "minimum": 0},
+            "right": {"type": "integer", "minimum": 0}
+          }
+        },
         {
           "type":"object", "additionalProperties":false,
           "required":["kind","cu_seqlens","rule"],

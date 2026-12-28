@@ -11,6 +11,8 @@ def table_row(m):
     if "visible_elements" in stats:
         v = stats["visible_elements"]
         rate = f"{1-v/(s['L_q']*s['L_kv']):.2%}（Full）"
+        if m["mask"].get("head_axis") in ("kv", "query"):
+            rate += "（第 0 头）"
         if m["mask"]["family"] == "document_causal":
             causal = s["L_q"]*(2*m["q_start"]+s["L_q"]+1)//2
             rate += f"，{1-v/causal:.2%}（Causal）"

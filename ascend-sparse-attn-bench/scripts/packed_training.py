@@ -105,7 +105,8 @@ def capture(case, raw, source, path):
     )
 
 
-def verify(path):
+def verify(path, report_dir=None):
+    report_dir = path if report_dir is None else report_dir
     from ascend_sparse_attn import (
         plan_attention,
         sparse_attention,
@@ -149,7 +150,7 @@ def verify(path):
             }
             print(case, order, errors[case][order], flush=True)
         del state, plan
-    (path / "errors.json").write_text(json.dumps(errors, indent=2) + "\n")
+    (report_dir / "errors.json").write_text(json.dumps(errors, indent=2) + "\n")
 
 
 if __name__ == "__main__":

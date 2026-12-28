@@ -333,7 +333,8 @@ def replay(item, data, dtype, counts):
     return by_packing
 
 
-def verify(path):
+def verify(path, report_dir=None):
+    report_dir = path if report_dir is None else report_dir
     manifest = json.loads((path / "manifest.json").read_text())
     items = manifest["samples"]
     expected = {
@@ -355,11 +356,11 @@ def verify(path):
             str(dt): replay(item, inputs, dt, counts)
             for dt in (torch.float64, torch.float16, torch.bfloat16)
         }
-    with (path / "plans.csv").open("w", newline="") as f:
+    with (report_dir / "plans.csv").open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=counts[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(counts)
-    (path / "errors.json").write_text(json.dumps(report, indent=2) + "\n")
+    (report_dir / "errors.json").write_text(json.dumps(report, indent=2) + "\n")
     for name in OUTPUTS:
         print(
             name,

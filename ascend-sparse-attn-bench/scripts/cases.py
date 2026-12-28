@@ -194,7 +194,11 @@ def load_case(case_id, require_payloads=False, root=ROOT, *, length=None, dtype=
             raise ValueError(f"缺少 {payload}，来源 {m['payload']['uri']}")
         return m, None
     with payload.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != m["payload"]["sha256"]:
+        # The payload contract also applies on Python 3.10, before file_digest.
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+        if digest.hexdigest() != m["payload"]["sha256"]:
             raise ValueError("payload.sha256 与附件内容不符")
         stream.seek(0)
         with np.load(stream, allow_pickle=False) as data:

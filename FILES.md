@@ -6,6 +6,7 @@
 
 | 路径 | 用途 |
 |---|---|
+| [DATASETS.md](DATASETS.md)、[datasets.csv](datasets.csv) | 按实验选数据。以 `(suite,id)` 区分同名场景与训练快照。`tools/datasets.py --write-catalog` 用两份训练清单和题库重建表；`tools/train_shapes.py` 生成文档打包的训练性能输入，`tools/head_groups.py` 检查同组各头独立选择 |
 | fixtures/、tools/ | 4 份合成 FP16 测试、FP32 参考梯度；数据检查、官方 Python 接口调用与结果统计 |
 | ascend-sparse-attn/ | 项目工作副本（基于 eaf1156，含本地改动）。python/ 下有 FP64 分块前反向，支持两种遍历顺序；csrc/ 只有 ABI 和目录骨架，没有已完成的自研设备核 |
 | ascend-sparse-attn-bench/ | 题库工作副本（基于 7ca74c7，含本地改动），场景元数据、构造脚本、训练样本说明。附件另放扩展包 |
@@ -28,7 +29,7 @@ python3 -B experiments/operator-design/msa2_950_route.py --out runs/offline-rout
 | 路径 | 内容和使用限制 |
 |---|---|
 | ascend-sparse-attn-bench/.cache/training/ | 12 份短样本，第 0、7 步，小模型同一步的 Q/K/V、O、LSE、dO 和三个梯度；packed/ 再含两份 32K 文档打包（含/不含窗口）。来源与重算见 docs/TRAINING_PAIRS.md。短样本 B=2、Hq/Hkv=4/2、D/Dv=16/12，FP64；只迁移索引另造 D128 输入时须标合成并重算参考 |
-| ascend-sparse-attn-bench/.cache/ 其他目录 | 选入部分小附件，含 FlashInfer DSA q5/q124/q548 推理索引。无对应训练梯度；大型 .pt 等未附，不能要求所有场景均有 payload |
+| ascend-sparse-attn-bench/.cache/ 其他目录 | 21 个场景中有 7 个依赖 payload.npz，均已收录。FlashInfer DSA q5/q124/q548 为推理索引，无对应训练梯度 |
 | experiments/ascendc-backward/annotated/ | 从这里开始.md、稀疏注意力反向流程.md、流程图与带 [950: 标记的前反向源码，供逐行阅读。以安装版核对代码分支 |
 | references/gbsa-forward/ | GBSA 前向及 Metadata，提交 97178c84edd13fb4d4684a7dca6bcde4ac87aeaf，和反向快照非同一版本。replay.py 是 CPU Union 对照 |
 | references/kv-backward/、outer-dispatch/、outer-pipeline/、qsag-ub/ | 反表恢复、调度与容量探针。one-result-slot.patch 仅为消融草案，不自动应用；qsag-ub 的额外输入可用其 fixtures.py 生成 |

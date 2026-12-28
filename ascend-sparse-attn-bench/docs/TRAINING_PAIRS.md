@@ -33,7 +33,7 @@ with np.load(".cache/training/gated_block_07.npz", allow_pickle=False) as z:
 
 - 文件名、来源、层号、步数、形状、损失见清单。张量布局为 [batch, head, length, dim]，LSE 无最后一维，用自然对数；scale=0.25。短样本 B=2、Q/KV 头数 4/2、长度 256，长样本 B=1、头数 4/1。D_qk=16，D_v=12。
 - 短样本 keep 为最终可见关系，True 表示可见。动态 indices 是 [B,H_kv,L_q,K] 的 int32，-1 为填充，按清单中的单位解释，块展开后还要取因果交集。长样本只存 cu_seqlens；由窗口与文档边界还原掩码。
-- 回放需要题库依赖、PyTorch 和同级算子仓库中提供 plan_attention、sparse_attention、sparse_attention_backward 的 CPU 原型。进入题库根目录：
+- 在 handoff 中请用[训练数据指南](../../DATASETS.md)的 `tools/datasets.py --replay`，把结果单独写进 `runs/`。以下原始命令会在数据目录写入结果，只用于独立的可写副本。需要题库依赖、PyTorch 和同级算子仓库中的 CPU 原型。进入题库根目录：
 
 ~~~sh
 export PYTHONPATH=../ascend-sparse-attn/python
